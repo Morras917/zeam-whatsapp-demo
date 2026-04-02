@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeam on WhatsApp — Interactive Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:#0a0a0f;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 20px 60px;}
+.hdr{text-align:center;margin-bottom:24px;}
+.hdr h1{font-size:22px;font-weight:700;color:rgba(255,255,255,0.92);margin-bottom:4px;}
+.hdr p{font-size:13px;color:rgba(255,255,255,0.35);}
+.note-pill{background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.2);border-radius:20px;padding:6px 16px;font-size:12px;color:rgba(126,231,169,0.95);text-align:center;margin-bottom:24px;}
+.phone{width:340px;background:#000;border-radius:48px;overflow:hidden;position:relative;box-shadow:0 0 0 1.5px rgba(255,255,255,0.08),0 0 0 8px rgba(255,255,255,0.03),0 50px 120px rgba(0,0,0,0.9),inset 0 0 0 1px rgba(255,255,255,0.04);}
+.phone-inner{border-radius:44px;overflow:hidden;margin:6px;display:flex;flex-direction:column;height:720px;background:#000;position:relative;}
+.di{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:50;}
+.sbar{background:#000;padding:14px 24px 6px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:40;}
+.sbar-t{font-size:15px;font-weight:700;color:#fff;}
+.si{display:flex;align-items:center;gap:4px;}
+.si-bar{display:flex;gap:1.5px;align-items:flex-end;margin-right:4px;}
+.si-bar span{width:3px;background:#fff;border-radius:1px;}
+.si-bat{width:24px;height:11px;border:1.5px solid rgba(255,255,255,0.9);border-radius:3px;position:relative;display:flex;align-items:center;padding:1.5px;}
+.si-bat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2px;height:5px;background:rgba(255,255,255,0.5);border-radius:0 1px 1px 0;}
+.si-bf{background:#34c759;width:80%;height:100%;border-radius:1.5px;}
+.ws{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.wh{background:#1f2c33;padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
+.wh-bk{color:#00a884;font-size:24px;line-height:1;width:20px;font-weight:300;}
+.wh-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#5B2D8E,#7B4DB8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#F5C518;flex-shrink:0;border:1.5px solid rgba(245,197,24,0.25);}
+.wh-c{flex:1;}
+.wh-cn{font-size:15px;font-weight:600;color:#e9edef;line-height:1.2;}
+.wh-cs{font-size:11px;color:#00a884;font-weight:500;}
+.wh-act{display:flex;gap:16px;color:#8696a0;font-size:18px;}
+.wc{flex:1;overflow-y:auto;padding:10px 10px 6px;background:#0b141a;display:flex;flex-direction:column;gap:3px;scroll-behavior:smooth;}
+.wc::-webkit-scrollbar{width:0;}
+.e2e{text-align:center;margin:4px 0 6px;padding:6px 12px;}
+.e2e span{background:rgba(245,198,64,0.12);color:rgba(245,198,64,0.85);font-size:10.5px;padding:5px 12px;border-radius:6px;display:inline-block;line-height:1.4;}
+.dc{text-align:center;margin:6px 0;}
+.dc span{background:rgba(17,27,33,0.92);color:#8696a0;font-size:11.5px;padding:4px 12px;border-radius:8px;}
+.bw{display:flex;flex-direction:column;margin:1px 0;}
+.bw.in{align-items:flex-start;}.bw.out{align-items:flex-end;}
+.bb{max-width:82%;padding:7px 10px 5px;border-radius:7.5px;font-size:14.2px;line-height:1.45;position:relative;word-break:break-word;}
+.bb.in{background:#202c33;color:#e9edef;border-top-left-radius:0;}
+.bb.in::before{content:'';position:absolute;top:0;left:-7px;border:7px solid transparent;border-top-color:#202c33;border-left:0;}
+.bb.out{background:#005c4b;color:#e9edef;border-top-right-radius:0;}
+.bb.out::after{content:'';position:absolute;top:0;right:-7px;border:7px solid transparent;border-top-color:#005c4b;border-right:0;}
+.bt{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:3px;}
+.bb.in .bt{justify-content:flex-start;}
+.tk{font-size:13px;color:#53bdeb;}
+.wa-btns{display:flex;flex-direction:column;gap:0;max-width:82%;margin-top:1px;}
+.wa-rb{background:#202c33;color:#00a884;border:none;padding:9px 14px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;border-top:1px solid rgba(255,255,255,0.06);transition:background .12s;}
+.wa-rb:last-child{border-radius:0 0 7.5px 7.5px;}
+.wa-rb:active{background:#2a3942;}
+.wa-lb{background:#202c33;border:none;color:#00a884;padding:10px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid rgba(255,255,255,0.06);border-radius:0 0 7.5px 7.5px;width:100%;max-width:82%;transition:background .12s;}
+.wa-lb:active{background:#2a3942;}
+/* receipt bubble */
+.doc{background:#202c33;border-radius:7.5px;border-top-left-radius:0;max-width:82%;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .12s;}
+.doc:active{background:#2a3942;}
+.doc-i{width:36px;height:42px;background:#e53935;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;flex-shrink:0;}
+.doc-inf{flex:1;}
+.doc-n{font-size:13px;color:#e9edef;font-weight:500;}
+.doc-m{font-size:11px;color:#8696a0;margin-top:1px;}
+/* quick reply chips */
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 8px;}
+.qrc{background:#202c33;border:1px solid #2a3942;color:#00a884;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;}
+.qrc:active{background:#2a3942;}
+.typ{background:#202c33;border-radius:7.5px;border-top-left-radius:0;padding:12px 14px;display:flex;gap:4px;align-items:center;}
+.td{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:tyd 1.2s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes tyd{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-6px);opacity:1;}}
+.wi{background:#1f2c33;padding:8px 10px;display:flex;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,0.04);flex-shrink:0;}
+.wi-e{color:#8696a0;font-size:22px;}
+.wi-i{flex:1;background:#2a3942;border:none;border-radius:22px;padding:9px 14px;color:#e9edef;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;}
+.wi-i::placeholder{color:#8696a0;}
+.wi-a{color:#8696a0;font-size:22px;background:none;border:none;cursor:pointer;}
+.wi-s{width:42px;height:42px;border-radius:50%;background:#00a884;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.wi-s svg{width:20px;height:20px;fill:white;margin-left:2px;}
+.msg-enter{animation:msgIn .25s ease both;}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+/* receipt overlay */
+.rcpt-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.rcpt-overlay.show{display:flex;}
+.rcpt{background:#fff;border-radius:16px;width:320px;max-height:90vh;overflow-y:auto;padding:0;position:relative;animation:pop .3s ease;}
+@keyframes pop{from{transform:scale(0.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+.rcpt-x{position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;color:#666;cursor:pointer;z-index:2;}
+.rcpt-hdr{background:linear-gradient(135deg,#5B2D8E,#7B4DB8);padding:24px 20px 18px;border-radius:16px 16px 0 0;text-align:center;color:white;}
+.rcpt-logo{width:48px;height:48px;border-radius:12px;background:#F5C518;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#5B2D8E;margin-bottom:10px;}
+.rcpt-hdr h2{font-size:18px;font-weight:700;margin-bottom:2px;}
+.rcpt-hdr p{font-size:12px;color:rgba(255,255,255,0.7);}
+.rcpt-status{text-align:center;padding:16px 20px 10px;}
+.rcpt-check{width:56px;height:56px;border-radius:50%;background:#e8f5e9;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;}
+.rcpt-status h3{font-size:16px;font-weight:700;color:#2e7d32;}
+.rcpt-amt{text-align:center;padding:8px 20px 16px;border-bottom:1px solid #eee;}
+.rcpt-amt .big{font-size:32px;font-weight:700;color:#111b21;}
+.rcpt-amt .sub{font-size:12px;color:#667781;margin-top:2px;}
+.rcpt-rows{padding:12px 20px;}
+.rcpt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;}
+.rcpt-row:last-child{border-bottom:none;}
+.rcpt-rl{font-size:13px;color:#667781;}
+.rcpt-rv{font-size:13px;font-weight:600;color:#111b21;text-align:right;max-width:55%;}
+.rcpt-foot{padding:12px 20px 20px;text-align:center;}
+.rcpt-foot p{font-size:11px;color:#aaa;line-height:1.5;}
+.rcpt-ref{background:#f0f0f0;border-radius:8px;padding:8px 14px;margin-bottom:10px;text-align:center;}
+.rcpt-ref span{font-size:13px;font-weight:600;color:#5B2D8E;}
+/* mobile responsive */
+@media(max-width:380px){
+  body{padding:0;background:#0b141a;}
+  .hdr,.note-pill{display:none;}
+  .phone{width:100%;border-radius:0;box-shadow:none;}
+  .phone-inner{border-radius:0;margin:0;height:100vh;}
+  .di{display:none;}.sbar{padding:8px 16px 4px;}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Zeam × WhatsApp</h1>
+  <p>Tap buttons and type replies to experience the full flow</p>
+</div>
+<div class="note-pill">🟢 Interactive demo · You control the conversation</div>
+<div class="phone">
+  <div class="phone-inner">
+    <div class="di"></div>
+    <div class="sbar"><span class="sbar-t" id="clock">9:41</span><div class="si"><div class="si-bar"><span style="height:4px"></span><span style="height:6px"></span><span style="height:8px"></span><span style="height:10px"></span></div><div class="si-bat"><div class="si-bf"></div></div></div></div>
+    <div class="ws">
+      <div class="wh">
+        <div class="wh-bk">‹</div>
+        <div class="wh-av">Z</div>
+        <div class="wh-c"><div class="wh-cn">Zeam Money</div><div class="wh-cs">● online</div></div>
+        <div class="wh-act"><span>📹</span><span>📞</span><span>⋮</span></div>
+      </div>
+      <div class="wc" id="chat"></div>
+      <div class="wi">
+        <span class="wi-e">😊</span>
+        <input class="wi-i" id="inp" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendInput()">
+        <button class="wi-a">📎</button>
+        <button class="wi-s" onclick="sendInput()"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt overlay -->
+<div class="rcpt-overlay" id="rcpt-overlay" onclick="if(event.target===this)closeRcpt()">
+  <div class="rcpt" id="rcpt-content">
+    <button class="rcpt-x" onclick="closeRcpt()">✕</button>
+  </div>
+</div>
+
+<script>
+const C=document.getElementById('chat');
+let tOff=0, inputHandler=null, lastReceipt=null;
+function CT(){const n=new Date(Date.now()+tOff*60000);return n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');}
+function tick(){tOff++;document.getElementById('clock').textContent=CT();}
+function ck(){document.getElementById('clock').textContent=CT();}
+ck();setInterval(ck,10000);
+const R6=()=>'ZM-'+Math.floor(Math.random()*900000+100000);
+
+function clr(){
+  tOff=0;ck();inputHandler=null;
+  C.innerHTML='<div class="e2e"><span>🔒 Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.</span></div><div class="dc"><span>Today</span></div>';
+}
+
+function add(h){const e=document.createElement('div');e.innerHTML=h;e.className='msg-enter';C.appendChild(e);C.scrollTop=1e6;return e;}
+
+function dis(){document.querySelectorAll('.wa-rb,.wa-lb,.qrc').forEach(b=>{b.style.opacity='0.4';b.style.pointerEvents='none';});}
+
+function typing(){return new Promise(res=>{const e=document.createElement('div');e.className='bw in msg-enter';e.innerHTML='<div class="typ"><div class="td"></div><div class="td"></div><div class="td"></div></div>';C.appendChild(e);C.scrollTop=1e6;setTimeout(()=>{if(e.parentNode)e.remove();res();},550);});}
+
+async function bot(h){await typing();tick();add(`<div class="bw in"><div class="bb in">${h}<div class="bt">${CT()}</div></div></div>`);}
+
+function usr(t){tick();add(`<div class="bw out"><div class="bb out">${t}<div class="bt">${CT()} <span class="tk">✓✓</span></div></div></div>`);}
+
+async function botBtns(msg,btns){
+  await typing();tick();
+  const bh=btns.map(b=>`<button class="wa-rb" onclick="onBtn(this,'${b.id}')">${b.l}</button>`).join('');
+  add(`<div class="bw in"><div class="bb in" style="border-bottom-left-radius:0">${msg}<div class="bt">${CT()}</div></div><div class="wa-btns">${bh}</div></div>`);
+}
+
+async function botList(msg,label,handler){
+  await typing();tick();
+  add(`<div class="bw in"><div class="bb in" style="border-bottom-left-radius:0">${msg}<div class="bt">${CT()}</div></div><button class="wa-lb" onclick="onBtn(this,'${handler}')">☰ ${label}</button></div>`);
+}
+
+function chips(arr){
+  const e=document.createElement('div');e.className='qr msg-enter';
+  e.innerHTML=arr.map(c=>`<button class="qrc" onclick="onBtn(this,'${c.id}')">${c.l}</button>`).join('');
+  C.appendChild(e);C.scrollTop=1e6;
+}
+
+async function receipt(ref,data){
+  lastReceipt={ref,...data};
+  add(`<div class="bw in"><div class="doc" onclick="showRcpt()"><div class="doc-i">PDF</div><div class="doc-inf"><div class="doc-n">Zeam_Receipt_${ref}.pdf</div><div class="doc-m">1 page · PDF · Tap to view</div></div></div></div>`);
+}
+
+function showRcpt(){
+  if(!lastReceipt)return;
+  const d=lastReceipt;
+  document.getElementById('rcpt-content').innerHTML=`
+    <button class="rcpt-x" onclick="closeRcpt()">✕</button>
+    <div class="rcpt-hdr">
+      <div class="rcpt-logo">Z</div>
+      <h2>Zeam Money</h2>
+      <p>Transaction Receipt</p>
+    </div>
+    <div class="rcpt-status">
+      <div class="rcpt-check">✓</div>
+      <h3>${d.status||'Payment Successful'}</h3>
+    </div>
+    <div class="rcpt-amt">
+      <div class="big">${d.amount}</div>
+      ${d.receive?`<div class="sub">Recipient receives: ${d.receive}</div>`:''}
+    </div>
+    <div class="rcpt-ref"><span>REF: ${d.ref}</span></div>
+    <div class="rcpt-rows">
+      ${d.to?`<div class="rcpt-row"><span class="rcpt-rl">To</span><span class="rcpt-rv">${d.to}</span></div>`:''}
+      ${d.method?`<div class="rcpt-row"><span class="rcpt-rl">Method</span><span class="rcpt-rv">${d.method}</span></div>`:''}
+      ${d.country?`<div class="rcpt-row"><span class="rcpt-rl">Country</span><span class="rcpt-rv">${d.country}</span></div>`:''}
+      ${d.rate?`<div class="rcpt-row"><span class="rcpt-rl">FX Rate</span><span class="rcpt-rv">${d.rate}</span></div>`:''}
+      <div class="rcpt-row"><span class="rcpt-rl">Fee</span><span class="rcpt-rv">${d.fee||'<span style="color:#2e7d32">FREE</span>'}</span></div>
+      <div class="rcpt-row"><span class="rcpt-rl">Date</span><span class="rcpt-rv">${new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'})}</span></div>
+      <div class="rcpt-row"><span class="rcpt-rl">Time</span><span class="rcpt-rv">${CT()}</span></div>
+      ${d.balance?`<div class="rcpt-row"><span class="rcpt-rl">New Balance</span><span class="rcpt-rv">${d.balance}</span></div>`:''}
+      ${d.token?`<div class="rcpt-row"><span class="rcpt-rl">Token</span><span class="rcpt-rv" style="font-family:monospace;font-size:12px">${d.token}</span></div>`:''}
+    </div>
+    <div class="rcpt-foot">
+      <p>Powered by Zeam Money (Pty) Ltd<br>support@zeam.money · zeam.money</p>
+    </div>`;
+  document.getElementById('rcpt-overlay').classList.add('show');
+}
+function closeRcpt(){document.getElementById('rcpt-overlay').classList.remove('show');}
+
+// ── Button handler ──
+function onBtn(el,id){
+  dis();
+  const label=el.textContent;
+  usr(label);
+  setTimeout(()=>{if(handlers[id])handlers[id]();},300);
+}
+
+// ── Text input handler ──
+function sendInput(){
+  const inp=document.getElementById('inp');
+  const t=inp.value.trim();if(!t)return;inp.value='';
+  dis();usr(t);
+  if(inputHandler){const h=inputHandler;inputHandler=null;setTimeout(()=>h(t),300);}
+}
+
+// ── Ask for text input ──
+function waitForInput(fn){inputHandler=fn;}
+
+// ── FLOWS ──────────────────────────────────
+const handlers={};
+
+// MENU
+async function showMenu(){
+  await bot('Welcome back to <strong>Zeam Money</strong> 👋<br><br>Your zero-fee wallet for 60+ countries. What would you like to do?');
+  chips([
+    {l:'💰 Balance',id:'f_balance'},{l:'📤 Send Money',id:'f_send'},
+    {l:'🌍 International',id:'f_intl'},{l:'💵 Cash In',id:'f_cashin'},
+    {l:'📋 History',id:'f_history'},{l:'📱 Airtime',id:'f_prepaid'},
+    {l:'🏪 Merchant',id:'f_merchant'},{l:'🧾 Pay Bill',id:'f_bills'},
+    {l:'🪪 Verify ID',id:'f_kyc'},{l:'💬 Support',id:'f_support'}
+  ]);
+}
+handlers.f_menu=()=>showMenu();
+
+// BALANCE
+handlers.f_balance=async()=>{
+  await bot('💰 <strong>Your Zeam Wallet</strong><br><br>🇿🇦 ZAR: <strong>R 4,250.00</strong><br>💵 USDZ: <strong>$184.20</strong><br><br><em>Updated just now</em>');
+  await botBtns('What would you like to do next?',[{l:'📤 Send Money',id:'f_send'},{l:'💵 Cash In',id:'f_cashin'},{l:'🏠 Menu',id:'f_menu'}]);
+};
+
+// SEND MONEY
+handlers.f_send=async()=>{
+  await bot('Who should I send to? Reply with a @handle or phone number.');
+  waitForInput(async(to)=>{
+    await botBtns(`Sending to <strong>${to}</strong> ✓<br><br>Which currency?`,[{l:'🇿🇦 ZAR (Rand)',id:'send_zar_'+encodeURIComponent(to)},{l:'💵 USDZ (Dollars)',id:'send_usd_'+encodeURIComponent(to)},{l:'↩ Back',id:'f_send'}]);
+    handlers['send_zar_'+encodeURIComponent(to)]=()=>sendAmt(to,'ZAR','R','R 4,250.00');
+    handlers['send_usd_'+encodeURIComponent(to)]=()=>sendAmt(to,'USDZ','$','$184.20');
+  });
+};
+async function sendAmt(to,curr,sym,bal){
+  await bot(`How much to send? (${curr})`);
+  waitForInput(async(amt)=>{
+    await bot(`📋 <strong>Confirm transfer</strong><br><br>To: ${to}<br>Amount: <strong>${amt}</strong><br>Currency: <strong>${curr}</strong><br>Fee: <strong>FREE</strong><br><br>Enter your <strong>4-digit PIN</strong> to confirm.`);
+    waitForInput(async()=>{
+      const ref=R6();
+      await bot(`✅ <strong>Money Sent!</strong><br><br>${amt} ${curr} → ${to}<br>Fee: FREE · REF: ${ref}`);
+      await receipt(ref,{amount:amt+' '+curr,to,status:'Transfer Successful'});
+      await botBtns('Anything else?',[{l:'💰 Balance',id:'f_balance'},{l:'📤 Send Again',id:'f_send'},{l:'🏠 Menu',id:'f_menu'}]);
+    });
+  });
+}
+
+// AIRTIME
+handlers.f_prepaid=async()=>{
+  await botBtns('Select your network:',[{l:'🔴 Vodacom',id:'pp_voda'},{l:'🟡 MTN',id:'pp_mtn'},{l:'🔵 Telkom',id:'pp_telkom'},{l:'↩ Back',id:'f_menu'}]);
+};
+['pp_voda','pp_mtn','pp_telkom'].forEach(id=>{
+  handlers[id]=async()=>{
+    await bot('How much airtime? (ZAR)');
+    waitForInput(async(amt)=>{
+      await bot('Which number should receive it?');
+      waitForInput(async(num)=>{
+        const ref=R6();
+        await bot(`✅ <strong>Airtime Sent!</strong><br><br>${amt} → ${num}<br>REF: ${ref}`);
+        await receipt(ref,{amount:amt,to:num,status:'Airtime Delivered'});
+        await botBtns('What next?',[{l:'📱 More Airtime',id:'f_prepaid'},{l:'💰 Balance',id:'f_balance'},{l:'🏠 Menu',id:'f_menu'}]);
+      });
+    });
+  };
+});
+
+// CASH IN
+handlers.f_cashin=async()=>{
+  await botBtns('How would you like to add funds?',[{l:'🏦 EFT / Bank Transfer',id:'ci_eft'},{l:'📱 Mobile Money',id:'ci_mm'},{l:'🏪 Zeam Agent',id:'ci_agent'},{l:'↩ Back',id:'f_menu'}]);
+};
+handlers.ci_eft=async()=>{
+  await bot('💵 <strong>EFT Details</strong><br><br>🏦 Bank: AfrAsia Bank<br>📋 Zeam SA (Pty) Ltd<br>🔢 Acc: 000 123 4567<br>🏷 Branch: 632005<br>📝 Ref: <em>Your phone number</em><br><br>⚡ Instant · Zero fees');
+  await botBtns('Anything else?',[{l:'💰 Balance',id:'f_balance'},{l:'↩ Back',id:'f_cashin'},{l:'🏠 Menu',id:'f_menu'}]);
+};
+handlers.ci_mm=async()=>{await bot('📱 Select your mobile money provider and we\'ll send a USSD push to confirm.');await botBtns('',[{l:'↩ Back',id:'f_cashin'},{l:'🏠 Menu',id:'f_menu'}]);};
+handlers.ci_agent=async()=>{await bot('🏪 Nearest Zeam Agent:<br><br>📍 Sipho\'s Spaza, Alex · 0.8 km<br>📍 Mama Joy\'s, Soweto · 1.2 km<br><br>Show them your Zeam QR code.');await botBtns('',[{l:'↩ Back',id:'f_cashin'},{l:'🏠 Menu',id:'f_menu'}]);};
+
+// HISTORY
+handlers.f_history=async()=>{
+  await bot('📋 <strong>Recent Transactions</strong><br><br>📤 Sent to Tariro M. · <strong>-R 500</strong> · Today<br>📥 From Julius · <strong>+R 1,200</strong> · Yesterday<br>🌍 Zimbabwe · EcoCash · <strong>-R 500</strong> · 26 Mar<br>💵 Cash In EFT · <strong>+R 3,000</strong> · 24 Mar<br>📱 Vodacom Airtime · <strong>-R 29</strong> · 20 Mar<br><br>Balance: <strong>R 4,250.00</strong>');
+  await botBtns('What next?',[{l:'💰 Balance',id:'f_balance'},{l:'📤 Send Money',id:'f_send'},{l:'🏠 Menu',id:'f_menu'}]);
+};
+
+// INTERNATIONAL
+handlers.f_intl=async()=>{
+  await botBtns('Where are you sending? 🌍',[{l:'🇿🇼 Zimbabwe',id:'intl_zw'},{l:'🇰🇪 Kenya',id:'intl_ke'},{l:'🇬🇧 UK',id:'intl_gb'},{l:'↩ Back',id:'f_menu'}]);
+};
+const fxData={intl_zw:{c:'Zimbabwe',f:'🇿🇼',rate:'0.054',curr:'USD',sym:'$'},intl_ke:{c:'Kenya',f:'🇰🇪',rate:'7.28',curr:'KES',sym:'KSh'},intl_gb:{c:'UK',f:'🇬🇧',rate:'0.044',curr:'GBP',sym:'£'}};
+['intl_zw','intl_ke','intl_gb'].forEach(id=>{
+  handlers[id]=async()=>{
+    const fx=fxData[id];
+    await botBtns(`${fx.f} ${fx.c} ✓<br><br>Payout method:`,[{l:'Mobile Wallet',id:id+'_mw'},{l:'Bank Transfer',id:id+'_bk'},{l:'Cash Pickup',id:id+'_cp'},{l:'↩ Back',id:'f_intl'}]);
+    [id+'_mw',id+'_bk',id+'_cp'].forEach(mid=>{
+      if(!handlers[mid]) handlers[mid]=async()=>{
+        await botBtns('Send in which currency?',[{l:'🇿🇦 ZAR (Rand)',id:mid+'_zar'},{l:'💵 USDZ (Dollars)',id:mid+'_usd'},{l:'↩ Back',id:id}]);
+        handlers[mid+'_zar']=()=>intlAmt(id,mid,fx,'ZAR','R');
+        handlers[mid+'_usd']=()=>intlAmt(id,mid,fx,'USDZ','$');
+      };
+    });
+  };
+});
+async function intlAmt(cid,mid,fx,curr,sym){
+  await bot(`How much to send? (${curr})`);
+  waitForInput(async(amt)=>{
+    const numAmt=parseFloat(amt.replace(/[^\d.]/g,''));
+    const fee=numAmt*0.02;
+    let recv,sendDisplay,feeDisplay;
+    if(curr==='USDZ'){
+      sendDisplay='$'+numAmt.toFixed(2)+' USDZ';
+      feeDisplay='$'+fee.toFixed(2);
+      recv=(numAmt-fee).toFixed(2);
+    } else {
+      sendDisplay=sym+(numAmt.toLocaleString('en-ZA',{minimumFractionDigits:2}))+' ZAR';
+      feeDisplay='R '+fee.toFixed(2);
+      recv=((numAmt-fee)*parseFloat(fx.rate)).toFixed(2);
+    }
+    const total=curr==='USDZ'?'$'+(numAmt).toFixed(2)+' USDZ':'R '+(numAmt).toFixed(2)+' ZAR';
+    await botBtns(`💱 <strong>Quick Quote</strong><br><br>You send: <strong>${total}</strong><br>Fee: <strong>${feeDisplay}</strong><br>Rate: 1 ZAR = ${fx.rate} ${fx.curr}<br>They receive: <strong>${fx.sym}${recv} ${fx.curr}</strong><br>Delivery: <strong>Instant</strong><br><br><em>⏱ Valid for 10 minutes</em>`,[{l:'✅ Accept Quote',id:cid+'_accept_'+mid+'_'+curr},{l:'↩ Back',id:cid},{l:'❌ Cancel',id:'f_menu'}]);
+    handlers[cid+'_accept_'+mid+'_'+curr]=async()=>{
+      await bot('Quote locked ✓<br><br>Recipient full name?');
+      waitForInput(async(name)=>{
+        await bot(`Phone number? (${fx.f})`);
+        waitForInput(async(phone)=>{
+          await bot(`📋 <strong>Confirm</strong><br><br>To: ${name}<br>${fx.f} ${fx.c}<br>Send: <strong>${total}</strong><br>Fee: <strong>${feeDisplay}</strong><br>Receive: <strong>${fx.sym}${recv} ${fx.curr}</strong><br><br>Enter your <strong>4-digit PIN</strong> to send.`);
+          waitForInput(async()=>{
+            const ref=R6();
+            await bot(`✅ <strong>Transfer Sent!</strong><br><br>${fx.sym}${recv} ${fx.curr} → ${name}<br>Fee: ${feeDisplay} · REF: ${ref}<br><br>📲 ${name} will get an SMS confirmation.`);
+            await receipt(ref,{amount:total,receive:`${fx.sym}${recv} ${fx.curr}`,to:name,fee:feeDisplay,method:'Mobile Wallet',country:fx.c,rate:`1 ZAR = ${fx.rate} ${fx.curr}`,status:'International Transfer Sent'});
+            await botBtns('What next?',[{l:'🌍 Send Again',id:'f_intl'},{l:'💰 Balance',id:'f_balance'},{l:'🏠 Menu',id:'f_menu'}]);
+          });
+        });
+      });
+    };
+  });
+}
+
+// MERCHANT
+handlers.f_merchant=async()=>{
+  await bot('Enter the merchant\'s Zeam handle or phone number.');
+  waitForInput(async(handle)=>{
+    await bot(`✓ <strong>Merchant Found</strong><br><br>🛒 FreshMart Johannesburg<br>${handle} · Retail & Groceries<br>✓ Verified Zeam Merchant<br><br>How much to pay? (ZAR)`);
+    waitForInput(async(amt)=>{
+      await bot(`📋 <strong>Confirm payment</strong><br><br>To: FreshMart Johannesburg<br>Amount: <strong>${amt}</strong><br>Fee: <strong>FREE</strong><br><br>Enter your <strong>4-digit PIN</strong> to pay.`);
+      waitForInput(async()=>{
+        const ref=R6();
+        await bot(`✅ <strong>Payment Sent!</strong><br><br>${amt} → FreshMart Johannesburg<br>REF: ${ref}`);
+        await receipt(ref,{amount:amt,to:'FreshMart Johannesburg ('+handle+')',status:'Merchant Payment Successful'});
+        await botBtns('What next?',[{l:'🏪 Pay Again',id:'f_merchant'},{l:'💰 Balance',id:'f_balance'},{l:'🏠 Menu',id:'f_menu'}]);
+      });
+    });
+  });
+};
+
+// BILLS
+handlers.f_bills=async()=>{
+  await botBtns('Which bill to pay?',[{l:'⚡ Electricity',id:'bill_elec'},{l:'💧 Water',id:'bill_water'},{l:'📺 DSTV',id:'bill_dstv'},{l:'↩ Back',id:'f_menu'}]);
+};
+['bill_elec','bill_water','bill_dstv'].forEach(id=>{
+  const names={bill_elec:'Eskom Electricity',bill_water:'Rand Water',bill_dstv:'DSTV'};
+  handlers[id]=async()=>{
+    await bot(`Enter your ${names[id]} account or meter number.`);
+    waitForInput(async(acct)=>{
+      await bot(`Account found ✓ — <strong>${acct}</strong><br><br>How much to pay? (ZAR)`);
+      waitForInput(async(amt)=>{
+        await bot(`📋 <strong>Confirm</strong><br><br>Biller: ${names[id]}<br>Account: ${acct}<br>Amount: <strong>${amt}</strong><br>Fee: <strong>FREE</strong><br><br>Enter your <strong>4-digit PIN</strong>.`);
+        waitForInput(async()=>{
+          const ref=R6();
+          const token=id==='bill_elec'?'<br>Token: <strong>1234 5678 9012 3456 7890</strong>':'';
+          await bot(`✅ <strong>Bill Paid!</strong><br><br>${amt} → ${names[id]}<br>Account: ${acct}${token}<br>REF: ${ref}`);
+          await receipt(ref,{amount:amt,to:names[id]+' ('+acct+')',status:'Bill Payment Successful',token:id==='bill_elec'?'1234 5678 9012 3456 7890':undefined});
+          await botBtns('What next?',[{l:'🧾 Another Bill',id:'f_bills'},{l:'💰 Balance',id:'f_balance'},{l:'🏠 Menu',id:'f_menu'}]);
+        });
+      });
+    });
+  };
+});
+
+// KYC
+handlers.f_kyc=async()=>{
+  await bot('👋 Welcome to <strong>Zeam Money</strong>!<br><br>To unlock all features, we need to verify your identity. Takes about 2 minutes.');
+  await botBtns('Ready?',[{l:'✅ Let\'s Go',id:'kyc_go'},{l:'❌ Later',id:'f_menu'}]);
+};
+handlers.kyc_go=async()=>{
+  await bot('What is your <strong>SA ID number</strong>? (13 digits)');
+  waitForInput(async(idNum)=>{
+    await bot(`ID verified ✓<br><br>Now take a quick <strong>selfie</strong> for face match. Tap 📷 or type "selfie".`);
+    waitForInput(async()=>{
+      await bot('Processing verification...');
+      setTimeout(async()=>{
+        await bot('✅ <strong>Identity Verified!</strong><br><br>Your Zeam wallet is now fully active.<br><br>🟢 Send & receive money<br>🟢 International transfers<br>🟢 Up to R 50,000/month');
+        await botBtns('What first?',[{l:'💵 Cash In',id:'f_cashin'},{l:'💰 Balance',id:'f_balance'},{l:'🏠 Menu',id:'f_menu'}]);
+      },1200);
+    });
+  });
+};
+
+// SUPPORT
+handlers.f_support=async()=>{
+  await botBtns('How can I help?',[{l:'💸 Transaction Issue',id:'sup_txn'},{l:'🔐 Account & Security',id:'sup_sec'},{l:'👤 Speak to Agent',id:'sup_agent'},{l:'↩ Back',id:'f_menu'}]);
+};
+handlers.sup_txn=async()=>{
+  await botBtns('What kind of issue?',[{l:'Money not received',id:'sup_nr'},{l:'Wrong amount',id:'sup_wr'},{l:'Pending transaction',id:'sup_pend'},{l:'↩ Back',id:'f_support'}]);
+};
+handlers.sup_nr=handlers.sup_wr=handlers.sup_pend=async()=>{
+  await bot('Please share the <strong>transaction reference</strong> (starts with ZM-).');
+  waitForInput(async(ref)=>{
+    await bot(`🔍 Checking ${ref}...`);
+    setTimeout(async()=>{
+      await bot(`Found ✓<br><br>📤 R 500.00 → @tariro_m<br>Status: <strong>Completed</strong><br>Time: Today, 08:14<br><br>Funds were delivered. Recipient may need to check their wallet.`);
+      await botBtns('Was this helpful?',[{l:'✅ Resolved',id:'f_menu'},{l:'👤 Talk to Agent',id:'sup_agent'}]);
+    },800);
+  });
+};
+handlers.sup_sec=async()=>{
+  await botBtns('What do you need?',[{l:'🔑 Reset PIN',id:'sup_pin'},{l:'🔒 Lock Account',id:'sup_lock'},{l:'👤 Speak to Agent',id:'sup_agent'},{l:'↩ Back',id:'f_support'}]);
+};
+handlers.sup_pin=async()=>{await bot('To reset your PIN, we\'ll send an OTP to your registered number. Reply <strong>OK</strong> to proceed.');waitForInput(async()=>{await bot('OTP sent ✓ Check your SMS.');await botBtns('What next?',[{l:'🏠 Menu',id:'f_menu'}]);});};
+handlers.sup_lock=async()=>{await bot('⚠️ Your account will be locked immediately. Reply <strong>LOCK</strong> to confirm.');waitForInput(async()=>{await bot('🔒 Account locked. Contact support@zeam.money to unlock.');await botBtns('',[{l:'🏠 Menu',id:'f_menu'}]);});};
+handlers.sup_agent=async()=>{
+  await bot('Connecting you to a support agent... 🧑‍💻<br><br>Estimated wait: <strong>&lt; 2 minutes</strong><br><br><em>An agent will continue this conversation shortly.</em>');
+  await botBtns('',[{l:'🏠 Menu',id:'f_menu'}]);
+};
+
+// ── INIT ──
+clr();
+(async()=>{
+  usr('Hi 👋');
+  await showMenu();
+})();
+</script>
+</body>
+</html>
